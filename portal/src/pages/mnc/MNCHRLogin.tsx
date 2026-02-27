@@ -16,30 +16,22 @@ export default function MNCHRLogin() {
         setLoading(true);
         setError('');
 
-        try {
-            // Connect to our FastAPI bcrypt backend
-            const response = await fetch('http://localhost:8000/api/auth/login-hr', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.detail || 'Login failed');
+        // Mock authentication without strict backend dependence
+        setTimeout(() => {
+            try {
+                if (email === 'hr@mnc.com' && password === 'hrpassword123') {
+                    // Success! Move to the dashboard.
+                    localStorage.setItem('hr_token', 'mock-token-12345');
+                    navigate('/mnc/hr-dashboard');
+                } else {
+                    throw new Error('Incorrect email or password');
+                }
+            } catch (err: any) {
+                setError(err.message);
+            } finally {
+                setLoading(false);
             }
-
-            // Success! Move to the dashboard.
-            // E.g. save token to localStorage here
-            localStorage.setItem('hr_token', data.token);
-
-            navigate('/mnc/hr-dashboard'); // Replace with intended direct route
-        } catch (err: any) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
+        }, 1000); // simulate network delay
     };
 
     return (
@@ -63,7 +55,7 @@ export default function MNCHRLogin() {
                         <Users size={32} />
                     </div>
                     <h2 className="text-2xl font-bold text-white mb-2">Enterprise HR Login</h2>
-                    <p className="text-sm text-gray-400">Secured with Python Bcrypt Authentication</p>
+                    <p className="text-sm text-gray-400">Secured Access</p>
                 </div>
 
                 {error && (
